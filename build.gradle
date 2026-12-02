@@ -54,6 +54,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-aspectj-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jdbc-test'
     runtimeOnly 'com.oracle.database.jdbc:ojdbc17'
     runtimeOnly 'org.springframework.boot:spring-boot-docker-compose'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'

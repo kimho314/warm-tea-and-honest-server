@@ -13,7 +13,10 @@ public class CustomCommandLineRunner implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public CustomCommandLineRunner(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public CustomCommandLineRunner(
+        UserRepository userRepository,
+        PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }

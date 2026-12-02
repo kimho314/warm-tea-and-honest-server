@@ -22,9 +22,9 @@ public class UserService {
     }
 
 
-    public String getUserIdByUsername(@NonNull String username) {
+    public Long getUserIdByUsername(@NonNull String username) {
         return userRepository.findByUsername(username)
-            .map(it -> it.getId().toString())
+            .map(UserEntity::id)
             .orElseThrow(
                 () -> new UserNotFoundException("User not found with username: " + username));
     }
@@ -39,7 +39,7 @@ public class UserService {
     public boolean login(String username, String password) {
         try {
             UserEntity user = getUserByUsername(username);
-            return passwordEncoder.matches(password, user.getPassword());
+            return passwordEncoder.matches(password, user.password());
         } catch (Exception e) {
             return false;
         }

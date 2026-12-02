@@ -1,5 +1,4 @@
-CREATE TABLE IF NOT EXISTS USERS
-(
+CREATE TABLE IF NOT EXISTS USERS(
     USER_ID    NUMBER generated as identity (cache 10)
         constraint USERS_PK
             primary key,
@@ -8,20 +7,18 @@ CREATE TABLE IF NOT EXISTS USERS
     ROLE       VARCHAR(30),
     CREATED_AT TIMESTAMP(6),
     UPDATED_AT TIMESTAMP(6)
-)
+);
 
-CREATE TABLE IF NOT EXISTS CATEGORIES
-(
+CREATE TABLE IF NOT EXISTS CATEGORIES(
     CATEGORY_ID NUMBER generated as identity (cache 10)
         constraint CATEGORIES_PK
             primary key,
     NAME        VARCHAR(500) not null,
     CREATED_AT  TIMESTAMP(6),
     UPDATED_AT  TIMESTAMP(6)
-)
+);
 
-CREATE TABLE IF NOT EXISTS BOOK_REVIEW
-(
+CREATE TABLE IF NOT EXISTS BOOK_REVIEW(
     BOOK_REVIEW_ID   NUMBER generated as identity (cache 10)
         constraint BOOK_REVIEW_PK
             primary key,
@@ -41,10 +38,9 @@ CREATE TABLE IF NOT EXISTS BOOK_REVIEW
     EXCERPT          CLOB,
     CREATED_AT       TIMESTAMP(6),
     UPDATED_AT       TIMESTAMP(6)
-)
+);
 
-CREATE TABLE IF NOT EXISTS BOOK_REVIEW_CATEGORY
-(
+CREATE TABLE IF NOT EXISTS BOOK_REVIEW_CATEGORY(
     BOOK_REVIEW_CATEGORY_ID NUMBER generated as identity (cache 10)
         constraint BOOK_REVIEW_CATEGORY_PK
             primary key,
@@ -56,4 +52,4 @@ CREATE TABLE IF NOT EXISTS BOOK_REVIEW_CATEGORY
             references BOOK_REVIEW,
     CREATED_AT              TIMESTAMP(6),
     UPDATED_AT              TIMESTAMP(6)
-)
+);

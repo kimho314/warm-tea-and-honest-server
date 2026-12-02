@@ -3,13 +3,12 @@ package com.luna.warmteaandhonestreviews.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.luna.warmteaandhonestreviews.AbstractTest;
-import com.luna.warmteaandhonestreviews.config.MongoDBConfig;
+import com.luna.warmteaandhonestreviews.config.JdbcDBConfig;
 import com.luna.warmteaandhonestreviews.domain.BookReviewEntity;
 import com.luna.warmteaandhonestreviews.domain.UserEntity;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import org.bson.types.ObjectId;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -19,14 +18,14 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
+import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
-@Import({MongoDBConfig.class, BookReviewRepositoryCustom.class})
-@DataMongoTest
+@Import({JdbcDBConfig.class})
+@DataJdbcTest
 @TestInstance(Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BookReviewRepositoryTest {
@@ -38,7 +37,7 @@ public class BookReviewRepositoryTest {
     @Autowired
     BookReviewRepositoryCustom bookReviewRepositoryCustom;
     @Autowired
-    MongoTemplate mongoTemplate;
+    JdbcClient jdbcClient;
 
     private BookReviewEntity bookReview;
 
@@ -53,12 +52,12 @@ public class BookReviewRepositoryTest {
         //then
         log.info("saved={}", saved);
         assertThat(saved).isNotNull();
-        assertThat(saved.getTitle()).isEqualTo(bookReview1.getTitle());
-        assertThat(saved.getAuthor()).isEqualTo(bookReview1.getAuthor());
-        assertThat(saved.getRating()).isEqualTo(bookReview1.getRating());
-        assertThat(saved.getAdminUserId()).isEqualTo(bookReview1.getAdminUserId());
-        assertThat(saved.getCoverImage()).isEqualTo(bookReview1.getCoverImage());
-        assertThat(saved.getExcerpt()).isEqualTo(bookReview1.getExcerpt());
+        assertThat(saved.title()).isEqualTo(bookReview1.title());
+        assertThat(saved.author()).isEqualTo(bookReview1.author());
+        assertThat(saved.rating()).isEqualTo(bookReview1.rating());
+        assertThat(saved.userId()).isEqualTo(bookReview1.userId());
+        assertThat(saved.coverImageName()).isEqualTo(bookReview1.coverImageName());
+        assertThat(saved.excerpt()).isEqualTo(bookReview1.excerpt());
 
         bookReview = saved;
     }
@@ -75,8 +74,8 @@ public class BookReviewRepositoryTest {
 
         // when
         bookReviewRepository.saveAll(list);
-        Page<BookReviewEntity> reviews = bookReviewRepository.findAllByAdminUserId(
-            adminUser1.getId(),
+        Page<BookReviewEntity> reviews = bookReviewRepository.findAllByUserId(
+            adminUser1.id(),
             PageRequest.of(0, 30));
 
         // then
@@ -101,10 +100,10 @@ public class BookReviewRepositoryTest {
     void findReviewsWithCursorTest() {
         //given
         Instant instant = Instant.parse("2026-05-01T09:02:10.425Z");
-        String id = "69f46c1221ad3eeeebcc8b66";
+        Long id = 1L;
 
         //when
-        List<BookReviewEntity> reviews = bookReviewRepositoryCustom.findReviews(new ObjectId(id),
+        List<BookReviewEntity> reviews = bookReviewRepository.findReviews(id,
             instant,
             3);
 
@@ -133,10 +132,10 @@ public class BookReviewRepositoryTest {
     @Test
     void updateById() {
         //given
-        log.info("Before: {}", bookReview.getTitle());
+        log.info("Before: {}", bookReview.title());
         //when
         BookReviewEntity update = bookReviewRepositoryCustom.update(
-            bookReview.getId().toString(),
+            bookReview.id(),
             "updated title",
             null,
             null,
@@ -150,8 +149,8 @@ public class BookReviewRepositoryTest {
 
         //then
         assertThat(update).isNotNull();
-        log.info("After: {}", update.getTitle());
-        assertThat(update.getTitle()).isEqualTo("updated title");
+        log.info("After: {}", update.title());
+        assertThat(update.title()).isEqualTo("updated title");
     }
 
     @Order(100)

@@ -1,57 +1,21 @@
 package com.luna.warmteaandhonestreviews.domain;
 
-import java.util.Objects;
-import org.bson.types.ObjectId;
+import java.time.LocalDateTime;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Document(collection = "categories")
-public class CategoryEntity extends BaseEntity {
-
-    @Id
-    private ObjectId id;
-    private String name;
-
-    public CategoryEntity() {
-    }
+@Table(value = "CATEGORIES")
+public record CategoryEntity(
+    @Id @Column(value = "CATEGORY_ID") Long id,
+    @Column(value = "NAME") String name,
+    @CreatedDate @Column(value = "CREATED_AT") LocalDateTime createdAt,
+    @LastModifiedDate @Column(value = "UPDATED_AT") LocalDateTime updatedAt
+) {
 
     public CategoryEntity(String name) {
-        this(null, name);
-    }
-
-    public CategoryEntity(ObjectId id, String name) {
-        this.id = id;
-        this.name = name;
-    }
-
-    public ObjectId getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
-        CategoryEntity that = (CategoryEntity) o;
-        return Objects.equals(id, that.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
-    }
-
-    @Override
-    public String toString() {
-        return "CategoryEntity{" +
-            "id=" + id +
-            ", name='" + name + '\'' +
-            "} " + super.toString();
+        this(0L, name, LocalDateTime.now(), LocalDateTime.now());
     }
 }
