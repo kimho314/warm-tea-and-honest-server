@@ -2,13 +2,14 @@
 
 A Spring Boot-based backend application for managing book reviews. This project provides an
 administrative system for creating and managing book reviews with cover images, integrated with
-MongoDB for data persistence and Spring Security for authentication.
+Oracle Database via Spring Data JDBC for persistence and Spring Security for authentication.
 
 ## Features
 
 - **Admin Authentication**: Secure login using Spring Security with HTTP Basic authentication and
   custom entry points.
-- **Review Management**: Create, retrieve, and delete book reviews including title, author, rating,
+- **Review Management**: Create, retrieve, update, and delete book reviews including title, author,
+  rating,
   categories, and content.
 - **Image Storage**: Support for uploading book cover images to **AWS S3** and retrieving their
   public URLs.
@@ -22,7 +23,7 @@ MongoDB for data persistence and Spring Security for authentication.
 
 - **Java**: 25
 - **Framework**: Spring Boot 4.0.2
-- **Database**: MongoDB (Atlas)
+- **Database**: Oracle Database, Spring Data JDBC and Oracle UCP
 - **Cloud Storage**: AWS S3 (via Spring Cloud AWS)
 - **Security**: Spring Security (HTTP Basic)
 - **Build Tool**: Gradle
@@ -33,10 +34,10 @@ MongoDB for data persistence and Spring Security for authentication.
 - `src/main/java/com/luna/warmteaandhonestreviews/`
     - `controller/`: REST endpoints for public and administrative access.
     - `service/`: Business logic for reviews, S3 storage, and user management.
-    - `repository/`: MongoDB repositories including custom implementations.
+    - `repository/`: Spring Data JDBC repositories including custom implementations.
     - `domain/`: Entity models (User, BookReview, Category).
     - `dto/`: Data Transfer Objects for API requests and responses.
-    - `config/`: Configuration for MongoDB, Security, and Global Exception Handling.
+    - `config/`: Configuration for JDBC, security, and global exception handling.
     - `auth/`: Security-related components like UserDetailsService and Role enums.
     - `advisor/`: AOP-based logging for controllers.
     - `core/`: Utility classes.
@@ -47,7 +48,8 @@ MongoDB for data persistence and Spring Security for authentication.
 ### Prerequisites
 
 - Java 25 JDK
-- MongoDB (or access to MongoDB Atlas)
+- Oracle Database and access to the configured OCI Vault secret
+- AWS S3 bucket and credentials
 - Docker (optional, for containerized deployment)
 
 ### Configuration
@@ -57,11 +59,16 @@ like `application-dev.yml` or `application-prod.yml`.
 
 Key configuration items:
 
-- **MongoDB URI**: Set your MongoDB connection string under `spring.data.mongodb.uri`.
-- **AWS Credentials**: Set `spring.cloud.aws.credentials.access-key` and `secret-key`.
-- **AWS Region**: Configured via `spring.cloud.aws.region.static`.
-- **Upload Directory**: Configured via `app.upload.dir` (defaults to `public/covers`, used for local
-  storage if S3 is disabled).
+- **Database**: The default `dev` and `prod` profiles configure `spring.datasource.url` using an
+  OCI Vault JDBC configuration provider and Oracle UCP. The runtime needs OCI access to the
+  corresponding vault secret and database. Override the datasource configuration for another setup.
+- **Schema**: Both profiles enable SQL initialization from `src/main/resources/schema.sql`.
+- **AWS**: Configure `spring.cloud.aws.credentials.access-key`,
+  `spring.cloud.aws.credentials.secret-key`,
+  `spring.cloud.aws.region.static`, `s3.bucket`, and `s3.file-path`. Use external configuration for
+  credentials rather than committing secrets.
+- **Upload Directory**: `app.upload.dir` defaults to `public/covers`; review covers are uploaded to
+  S3.
 
 ### Build and Run
 
@@ -87,13 +94,14 @@ To build and run using Docker:
 ```bash
 docker build -t warm-tea-and-honest-api .
 docker run -p 8080:8080 \
-  -e SPRING_DATA_MONGODB_URI="your_mongodb_uri" \
+  -e SPRING_DATASOURCE_URL="your_oracle_jdbc_url" \
   -e SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY="your_access_key" \
   -e SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY="your_secret_key" \
   warm-tea-and-honest-api
 ```
 
-The server will start on port `8080` by default.
+The image activates the `prod` profile and listens on port `8080`. Supply any additional Oracle
+credentials, wallet, and OCI configuration required by your datasource.
 
 ### CI/CD
 
@@ -105,36 +113,42 @@ A GitHub Actions pipeline (`.github/workflows/deploy.yml`) is set up to:
 
 ### Default Admin User
 
-On startup, if no admin user exists, a default user is created via `CustomCommandLineRunner`:
+On startup, if the username `NilKim` does not exist, `CustomCommandLineRunner` deletes all users
+and creates this default admin:
 
 - **Username**: `NilKim`
-- **Password**: `1234` (Note: This is hashed using BCrypt)
+
+This hard-coded account and deletion behavior are unsafe for production; review them before
+deployment.
 
 ## API Endpoints
 
-### Admin API (Requires Authentication)
+### Admin API
 
-- `POST /admin/login`: Admin login.
+- `POST /admin/login`: Login with a JSON body containing `username` and `password` (public).
+- Other `/admin/reviews` endpoints require HTTP Basic authentication with the admin role.
 - `GET /admin/reviews`: Get a paginated list of reviews (`page`, `offset`).
 - `GET /admin/reviews/{id}`: Get details of a specific review.
 - `POST /admin/reviews`: Create a new review (`multipart/form-data`).
     - Parts: `cover` (file), `title`, `author`, `rating`, `page`, `language`, `category` (JSON
       array), `content`, `publishedAt` (yyyy-MM-dd), `excerpt` (optional).
 - `DELETE /admin/reviews/{id}`: Delete a specific review.
+- `PUT /admin/reviews/{id}`: Update a review using optional multipart parts matching creation.
 - `GET /admin/reviews/{id}/image`: Get the S3 image URL for a specific review.
 
 ### Public API
 
 - `GET /api/reviews`: Get reviews.
-    - Paginated: `?page=0&offset=6&category=science`
-    - Sorted/Recent: `?sort=latest`
+    - Paginated (both parameters required): `?page=0&offset=6&category=science`
+    - Recent: `?sort=latest` (the value is currently ignored; returns the six newest by creation
+      time)
 - `GET /api/reviews/{id}`: Get details of a specific review.
 - `GET /api/reviews/{id}/image`: Get the S3 image URL for a specific review.
 - `GET /api/categories`: Get all available categories.
 
 ## Documentation
 
-- **Database Schema**: Detailed MongoDB schema is available in [schema.md](schema.md).
+- **Database Schema**: The Oracle schema is described in [schema.md](schema.md).
 - **API Documentation**: Can be generated using Asciidoctor:
 
 ```bash
