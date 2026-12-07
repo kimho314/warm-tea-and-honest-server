@@ -67,9 +67,16 @@ jobs:
           username: ${{ secrets.OCI_USER }}
           key: ${{ secrets.OCI_SSH_KEY }}
           script: |
-            docker pull ${{ secrets.DOCKER_USERNAME }}/warm-tea-and-honest-api
-            docker stop warm-tea-and-honest-api || true
-            docker rm warm-tea-and-honest-api || true
+            set -e
+            image=${{ secrets.DOCKER_USERNAME }}/warm-tea-and-honest-api
+            if docker container inspect warm-tea-and-honest-api >/dev/null 2>&1; then
+              docker rm -f warm-tea-and-honest-api
+            fi
+            old_images=$(docker image ls --format '{{.Repository}}:{{.Tag}}' "$image")
+            for old_image in $old_images; do
+              docker image rm "$old_image"
+            done
+            docker pull "$image"
             docker run -d \
               --name warm-tea-and-honest-api \
               --restart unless-stopped \
@@ -77,4 +84,4 @@ jobs:
               -e SPRING_DATASOURCE_URL=jdbc:oracle:thin:@config-ocivault://ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaadfpcpfiauyq2ankb6jtznfz3zkpznmy7hcjeqyex7yi2plnvdsra \
               -e SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY="${{ secrets.AWS_ACCESS_KEY }}" \
               -e SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY="${{ secrets.AWS_SECRET_KEY }}" \
-              ${{ secrets.DOCKER_USERNAME }}/warm-tea-and-honest-api
+              "$image"
