@@ -2,6 +2,7 @@ package com.luna.warmteaandhonestreviews.repository;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
+import com.luna.warmteaandhonestreviews.TestcontainersConfig;
 import com.luna.warmteaandhonestreviews.config.JdbcDBConfig;
 import com.luna.warmteaandhonestreviews.domain.CategoryEntity;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({JdbcDBConfig.class})
+@Import({JdbcDBConfig.class, TestcontainersConfig.class})
 @DataJdbcTest
 public class CategoryRepositoryTest {
 

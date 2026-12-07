@@ -3,6 +3,7 @@ package com.luna.warmteaandhonestreviews.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.luna.warmteaandhonestreviews.TestcontainersConfig;
 import com.luna.warmteaandhonestreviews.auth.RoleEnum;
 import com.luna.warmteaandhonestreviews.config.JdbcDBConfig;
 import com.luna.warmteaandhonestreviews.domain.UserEntity;
@@ -15,7 +16,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
-@Import(JdbcDBConfig.class)
+@Import({JdbcDBConfig.class, TestcontainersConfig.class})
 @DataJdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class UserRepositoryTest {

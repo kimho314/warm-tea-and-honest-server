@@ -3,6 +3,7 @@ package com.luna.warmteaandhonestreviews.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.luna.warmteaandhonestreviews.AbstractTest;
+import com.luna.warmteaandhonestreviews.TestcontainersConfig;
 import com.luna.warmteaandhonestreviews.config.JdbcDBConfig;
 import com.luna.warmteaandhonestreviews.domain.BookReviewCategoryEntity;
 import com.luna.warmteaandhonestreviews.domain.BookReviewEntity;
@@ -30,7 +31,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({JdbcDBConfig.class})
+@Import({JdbcDBConfig.class, TestcontainersConfig.class})
 @DataJdbcTest
 @TestInstance(Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
