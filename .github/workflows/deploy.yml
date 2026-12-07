@@ -74,7 +74,6 @@ jobs:
               --name warm-tea-and-honest-api \
               --restart unless-stopped \
               -p 8080:8080 \
-              -e SPRING_DATA_MONGODB_URI="${{ secrets.MONGODB_URI }}" \
               -e SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY="${{ secrets.AWS_ACCESS_KEY }}" \
               -e SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY="${{ secrets.AWS_SECRET_KEY }}" \
               ${{ secrets.DOCKER_USERNAME }}/warm-tea-and-honest-api
