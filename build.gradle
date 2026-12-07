@@ -26,26 +26,37 @@ repositories {
     mavenCentral()
 }
 
+// OCI provider 1.1.0 requires the cache API moved in JDBC 23.26.2.
+ext['oracle-database.version'] = '23.26.1.0.0'
+
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-aspectj'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
+    runtimeOnly 'com.oracle.database.jdbc:ojdbc17'
+    implementation("com.oracle.database.spring:oracle-spring-boot-starter-ucp:26.3.0")
+    implementation("com.oracle.database.spring:oracle-spring-boot-starter-wallet:26.3.0")
+    implementation("com.oracle.database.jdbc:ojdbc-provider-oci:1.1.0")
+    implementation("com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey3:3.103.0")
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-oracle-free'
+
     implementation platform("io.awspring.cloud:spring-cloud-aws-dependencies:4.0.0")
 //    implementation 'io.awspring.cloud:spring-cloud-aws-starter'
     implementation 'io.awspring.cloud:spring-cloud-aws-starter-s3'
     implementation(platform("software.amazon.awssdk:bom:2.42.37"))
-    // Source: https://mvnrepository.com/artifact/software.amazon.awssdk/s3
     implementation 'software.amazon.awssdk:s3:2.42.37'
 
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
-    testImplementation 'org.springframework.boot:spring-boot-starter-data-mongodb-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-aspectj-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jdbc-test'
+    runtimeOnly 'com.oracle.database.jdbc:ojdbc17'
     runtimeOnly 'org.springframework.boot:spring-boot-docker-compose'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

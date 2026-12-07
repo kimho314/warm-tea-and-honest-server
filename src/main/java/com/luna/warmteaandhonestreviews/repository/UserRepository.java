@@ -2,14 +2,19 @@ package com.luna.warmteaandhonestreviews.repository;
 
 import com.luna.warmteaandhonestreviews.domain.UserEntity;
 import java.util.Optional;
-import org.jspecify.annotations.NonNull;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.jdbc.repository.query.Query;
+import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.data.repository.ListPagingAndSortingRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface UserRepository extends MongoRepository<UserEntity, String> {
+public interface UserRepository extends ListPagingAndSortingRepository<UserEntity, Long>,
+    ListCrudRepository<UserEntity, Long> {
 
-    Optional<UserEntity> findByUsername(@NonNull String username);
+    @Query(value = "SELECT * FROM users WHERE username = :username")
+    Optional<UserEntity> findByUsername(@Param("username") String username);
 
-    boolean existsByUsername(@NonNull String username);
+    @Query(value = "SELECT EXISTS(SELECT 1 FROM users WHERE username = :username)")
+    boolean existsByUsername(@Param("username") String username);
 }

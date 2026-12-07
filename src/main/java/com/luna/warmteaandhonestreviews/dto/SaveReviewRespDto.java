@@ -1,5 +1,5 @@
 package com.luna.warmteaandhonestreviews.dto;
 
-public record SaveReviewRespDto(String id) {
+public record SaveReviewRespDto(Long id) {
 
 }

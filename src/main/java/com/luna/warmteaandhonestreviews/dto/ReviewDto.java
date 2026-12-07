@@ -1,12 +1,12 @@
 package com.luna.warmteaandhonestreviews.dto;
 
 import com.luna.warmteaandhonestreviews.domain.BookReviewEntity;
+import com.luna.warmteaandhonestreviews.domain.CategoryEntity;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 
-public record ReviewDto(String id,
-                        String adminUserId,
+public record ReviewDto(Long id,
+                        Long adminUserId,
                         String title,
                         String slug,
                         String author,
@@ -21,22 +21,22 @@ public record ReviewDto(String id,
                         String content,
                         String imageUrl) {
 
-    public static ReviewDto of(BookReviewEntity bookReviewEntity) {
-        return new ReviewDto(bookReviewEntity.getId().toString(),
-            bookReviewEntity.getAdminUserId().toString(),
-            bookReviewEntity.getTitle(),
-            bookReviewEntity.getSlug(),
-            bookReviewEntity.getAuthor(),
-            bookReviewEntity.getRating(),
-            bookReviewEntity.getPage(),
-            bookReviewEntity.getLanguage(),
-            bookReviewEntity.getCategories(),
-            LocalDate.ofInstant(bookReviewEntity.getPublishedAt(), ZoneOffset.UTC),
-            LocalDate.ofInstant(bookReviewEntity.getCreatedAt(), ZoneOffset.UTC),
-            bookReviewEntity.getCoverImage(),
-            bookReviewEntity.getExcerpt(),
-            bookReviewEntity.getContents(),
-            bookReviewEntity.getImageUrl());
+    public static ReviewDto of(BookReviewEntity bookReviewEntity, List<CategoryEntity> categories) {
+        return new ReviewDto(bookReviewEntity.id(),
+            bookReviewEntity.userId(),
+            bookReviewEntity.title(),
+            bookReviewEntity.slug(),
+            bookReviewEntity.author(),
+            bookReviewEntity.rating(),
+            bookReviewEntity.page(),
+            bookReviewEntity.language(),
+            categories.stream().map(CategoryEntity::name).toList(),
+            bookReviewEntity.publishedAt().toLocalDate(),
+            bookReviewEntity.createdAt().toLocalDate(),
+            bookReviewEntity.coverImageName(),
+            bookReviewEntity.excerpt(),
+            bookReviewEntity.contents(),
+            bookReviewEntity.coverImageUrl());
     }
 
 }

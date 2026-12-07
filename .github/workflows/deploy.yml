@@ -74,7 +74,7 @@ jobs:
               --name warm-tea-and-honest-api \
               --restart unless-stopped \
               -p 8080:8080 \
-              -e SPRING_DATA_MONGODB_URI="${{ secrets.MONGODB_URI }}" \
+              -e SPRING_DATASOURCE_URL=jdbc:oracle:thin:@config-ocivault://ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaadfpcpfiauyq2ankb6jtznfz3zkpznmy7hcjeqyex7yi2plnvdsra \
               -e SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY="${{ secrets.AWS_ACCESS_KEY }}" \
               -e SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY="${{ secrets.AWS_SECRET_KEY }}" \
               ${{ secrets.DOCKER_USERNAME }}/warm-tea-and-honest-api

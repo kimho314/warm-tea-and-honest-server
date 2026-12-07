@@ -1,6 +1,6 @@
 package com.luna.warmteaandhonestreviews.controller;
 
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.get;
@@ -22,7 +22,6 @@ import com.luna.warmteaandhonestreviews.service.UserService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -66,8 +65,8 @@ public class ApiReviewControllerTest {
     @Test
     void getApiReviewTest() throws Exception {
         //given
-        String testId = "69f204be986cfb0f01cd9ad0";
-        String adminUserId = "69a7e7bf7595cce6855d25ac";
+        Long testId = 1L;
+        Long adminUserId = 1L;
         String title = "test title";
         String slug = "test-title";
         String author = "test author";
@@ -136,8 +135,8 @@ public class ApiReviewControllerTest {
     @Test
     void getApiReviewImageTest() throws Exception {
         //given
-        String id = UUID.randomUUID().toString();
-        String adminUserId = "162a59e1-571f-42a3-a41a-edc83b03618a";
+        Long id = 1L;
+        Long adminUserId = 1L;
         String coverImage = "test cover image";
 
         List<ReviewDto> reviewDtos = new ArrayList<>();
@@ -172,7 +171,7 @@ public class ApiReviewControllerTest {
         );
         reviewDtos.add(review1);
 
-        Mockito.when(reviewService.getReview(anyString()))
+        Mockito.when(reviewService.getReview(anyLong()))
             .thenReturn(review1);
 
         //when
@@ -197,10 +196,10 @@ public class ApiReviewControllerTest {
     @Test
     void getRecentReviewsTest() throws Exception {
         // given
-        String adminUserId = "162a59e1-571f-42a3-a41a-edc83b03618a";
+        Long adminUserId = 1L;
 
         List<ReviewDto> reviewDtos = new ArrayList<>();
-        String id = UUID.randomUUID().toString();
+        Long id = 1L;
         String title = "test title";
         String slug = "test-title";
         String author = "test author";
@@ -275,10 +274,10 @@ public class ApiReviewControllerTest {
     @Test
     void getReviewsTest() throws Exception {
         // given
-        String adminUserId = "162a59e1-571f-42a3-a41a-edc83b03618a";
+        Long adminUserId = 1L;
 
         List<ReviewDto> reviewDtos = new ArrayList<>();
-        String id = UUID.randomUUID().toString();
+        Long id = 1L;
         String title = "test title";
         String slug = "test-title";
         String author = "test author";

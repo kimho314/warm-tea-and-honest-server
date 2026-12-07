@@ -1,15 +1,24 @@
 package com.luna.warmteaandhonestreviews.repository;
 
 import com.luna.warmteaandhonestreviews.domain.CategoryEntity;
+import java.util.List;
 import java.util.Optional;
-import org.jspecify.annotations.NonNull;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.jdbc.repository.query.Query;
+import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.data.repository.ListPagingAndSortingRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface CategoryRepository extends MongoRepository<CategoryEntity, String> {
+public interface CategoryRepository extends ListPagingAndSortingRepository<CategoryEntity, Long>,
+    ListCrudRepository<CategoryEntity, Long> {
 
-    boolean existsByName(@NonNull String name);
+    @Query(value = "SELECT EXISTS(SELECT 1 FROM categories WHERE name = :name)")
+    boolean existsByName(@Param("name") String name);
 
-    Optional<CategoryEntity> findByName(@NonNull String name);
+    @Query(value = "SELECT * FROM categories WHERE name = :name")
+    Optional<CategoryEntity> findByName(@Param("name") String name);
+
+    @Query(value = "SELECT * FROM categories WHERE category_id IN (:ids)")
+    List<CategoryEntity> findAllByIds(List<Long> ids);
 }

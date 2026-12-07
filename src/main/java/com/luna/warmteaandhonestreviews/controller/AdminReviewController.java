@@ -58,7 +58,7 @@ public class AdminReviewController {
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ReviewDto> getReview(
-        @PathVariable(value = "id") String id,
+        @PathVariable(value = "id") Long id,
         @AuthenticationPrincipal UserDetails userDetails
     ) {
         return ResponseEntity.ok(
@@ -67,7 +67,7 @@ public class AdminReviewController {
     }
 
     @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> deleteReview(@PathVariable(value = "id") String id) {
+    public ResponseEntity<Void> deleteReview(@PathVariable(value = "id") Long id) {
         reviewService.deleteReview(id);
         return ResponseEntity.ok().build();
     }
@@ -103,7 +103,7 @@ public class AdminReviewController {
             return ResponseEntity.ok(new SaveReviewRespDto(maybeReview.get().id()));
         }
 
-        String adminUserId = userService.getUserIdByUsername(userDetails.getUsername());
+        Long adminUserId = userService.getUserIdByUsername(userDetails.getUsername());
         List<String> categories = WTAHUtility.convertCategoryJsonToList(categoryJson);
         // check if there is new category from MongoDB, if not save it
         categoryService.saveNewCategories(categories);
@@ -131,7 +131,7 @@ public class AdminReviewController {
 
     @PutMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<UpdateReviewRespDto> update(
-        @PathVariable(value = "id") String id,
+        @PathVariable(value = "id") Long id,
         @RequestPart(value = "cover", required = false) MultipartFile file,
         @RequestPart(value = "title", required = false) String title,
         @RequestPart(value = "author", required = false) String author,
@@ -174,7 +174,7 @@ public class AdminReviewController {
 
     @GetMapping(value = "/{id}/image", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<GetReviewImageRespDto> getImage(
-        @PathVariable("id") String id,
+        @PathVariable("id") Long id,
         @AuthenticationPrincipal UserDetails userDetails
     ) {
         ReviewDto review = reviewService.getReview(id);

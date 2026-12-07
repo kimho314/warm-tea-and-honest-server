@@ -1,17 +1,21 @@
 package com.luna.warmteaandhonestreviews.service;
 
+import com.luna.warmteaandhonestreviews.domain.BookReviewCategoryEntity;
 import com.luna.warmteaandhonestreviews.domain.BookReviewEntity;
+import com.luna.warmteaandhonestreviews.domain.CategoryEntity;
 import com.luna.warmteaandhonestreviews.dto.GetReviewsRespDto;
 import com.luna.warmteaandhonestreviews.dto.ReviewDto;
 import com.luna.warmteaandhonestreviews.dto.SaveReviewReqDto;
 import com.luna.warmteaandhonestreviews.dto.SaveReviewRespDto;
 import com.luna.warmteaandhonestreviews.dto.UpdateReviewRespDto;
 import com.luna.warmteaandhonestreviews.exception.ReviewNotFoundException;
+import com.luna.warmteaandhonestreviews.repository.BookReviewCategoryRepository;
 import com.luna.warmteaandhonestreviews.repository.BookReviewRepository;
-import com.luna.warmteaandhonestreviews.repository.BookReviewRepositoryCustom;
+import com.luna.warmteaandhonestreviews.repository.CategoryRepository;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import org.bson.types.ObjectId;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -20,6 +24,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ReviewService {
@@ -27,110 +32,160 @@ public class ReviewService {
 
     private static final Logger log = LoggerFactory.getLogger(ReviewService.class);
     private final BookReviewRepository bookReviewRepository;
-    private final BookReviewRepositoryCustom bookReviewRepositoryCustom;
+    private final BookReviewCategoryRepository bookReviewCategoryRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ReviewService(BookReviewRepository bookReviewRepository,
-        BookReviewRepositoryCustom bookReviewRepositoryCustom) {
+    public ReviewService(
+        BookReviewRepository bookReviewRepository,
+        BookReviewCategoryRepository bookReviewCategoryRepository,
+        CategoryRepository categoryRepository
+    ) {
         this.bookReviewRepository = bookReviewRepository;
-        this.bookReviewRepositoryCustom = bookReviewRepositoryCustom;
+        this.bookReviewCategoryRepository = bookReviewCategoryRepository;
+        this.categoryRepository = categoryRepository;
     }
 
-    public ReviewDto getReview(@NonNull String reviewId) {
-        BookReviewEntity bookReview = bookReviewRepository.findById(new ObjectId(reviewId))
+    @Transactional(readOnly = true)
+    public ReviewDto getReview(@NonNull Long reviewId) {
+        BookReviewEntity bookReview = bookReviewRepository.findById(reviewId)
             .orElseThrow(
                 () -> new ReviewNotFoundException("Review not found with id: " + reviewId));
+        List<BookReviewCategoryEntity> bookReviewCategories = bookReviewCategoryRepository.findAllByBookReviewId(
+            bookReview.id()
+        );
+        List<CategoryEntity> categories = categoryRepository.findAllByIds(
+            bookReviewCategories.stream().map(
+                BookReviewCategoryEntity::bookReviewCategoryId).toList());
 
-        return ReviewDto.of(bookReview);
+        return ReviewDto.of(bookReview, categories);
     }
 
-    public ReviewDto getReview(@NonNull String adminUserId, @NonNull String reviewId) {
-        BookReviewEntity bookReview = bookReviewRepository.findByAdminUserIdAndId(
-            new ObjectId(adminUserId),
-            new ObjectId(reviewId)
-        ).orElseThrow(() -> new ReviewNotFoundException("Review not found with id: " + reviewId));
-
-        return ReviewDto.of(bookReview);
-    }
-
+    @Transactional(readOnly = true)
     public GetReviewsRespDto getReviews(
         @NonNull Integer page,
-        @NonNull Integer offset) {
-        Page<BookReviewEntity> adminUsers = bookReviewRepository.findAll(
+        @NonNull Integer offset
+    ) {
+        Page<BookReviewEntity> bookReviewEntities = bookReviewRepository.findAll(
             PageRequest.of(page, offset)
         );
 
-        List<ReviewDto> reviewDtos = adminUsers.getContent().stream()
-            .map(ReviewDto::of)
-            .toList();
+        List<ReviewDto> reviewDtos = new ArrayList<>();
+        for (BookReviewEntity entity : bookReviewEntities) {
+            List<BookReviewCategoryEntity> bookReviewCategories = bookReviewCategoryRepository.findAllByBookReviewId(
+                entity.id());
+            List<CategoryEntity> categories = categoryRepository.findAllByIds(
+                bookReviewCategories.stream().map(BookReviewCategoryEntity::categoryId).toList());
+            reviewDtos.add(ReviewDto.of(entity, categories));
+        }
 
-        return new GetReviewsRespDto(reviewDtos,
-            adminUsers.getTotalElements(),
-            adminUsers.getNumber(),
-            adminUsers.getSize());
-    }
-
-    public GetReviewsRespDto getReviews(@NonNull String adminUserId,
-        @NonNull Integer page,
-        @NonNull Integer offset) {
-        Page<BookReviewEntity> adminUsers = bookReviewRepository.findAllByAdminUserId(
-            new ObjectId(adminUserId),
-            PageRequest.of(page, offset)
+        return new GetReviewsRespDto(
+            reviewDtos,
+            bookReviewEntities.getTotalElements(),
+            bookReviewEntities.getNumber(),
+            bookReviewEntities.getSize()
         );
-
-        List<ReviewDto> reviewDtos = adminUsers.getContent().stream()
-            .map(ReviewDto::of)
-            .toList();
-
-        return new GetReviewsRespDto(reviewDtos,
-            adminUsers.getTotalElements(),
-            adminUsers.getNumber(),
-            adminUsers.getSize());
     }
+
 
     public GetReviewsRespDto getReviews(
         @NonNull Integer page,
         @NonNull Integer offset,
         @Nullable String category
     ) {
-        Page<BookReviewEntity> adminUsers = bookReviewRepositoryCustom.getBookReviews(
-            category,
+        List<String> categories = new ArrayList<>();
+        if (category != null) {
+            String[] split = category.split(",");
+            categories.addAll(Arrays.asList(split));
+        }
+        Page<BookReviewEntity> bookReviewEntities = bookReviewRepository.findAllByCategories(
+            categories,
             PageRequest.of(page, offset, Sort.by("createdAt").descending())
         );
 
-        List<ReviewDto> reviewDtos = adminUsers.getContent().stream()
-            .map(ReviewDto::of)
-            .toList();
+        List<ReviewDto> reviewDtos = new ArrayList<>();
+        for (BookReviewEntity entity : bookReviewEntities.getContent()) {
+            List<BookReviewCategoryEntity> bookReviewCategories = bookReviewCategoryRepository.findAllByBookReviewId(
+                entity.id());
+            List<CategoryEntity> categoryEntities = categoryRepository.findAllByIds(
+                bookReviewCategories.stream().map(BookReviewCategoryEntity::categoryId).toList());
+            reviewDtos.add(ReviewDto.of(entity, categoryEntities));
+        }
 
         return new GetReviewsRespDto(reviewDtos,
-            adminUsers.getTotalElements(),
-            adminUsers.getNumber(),
-            adminUsers.getSize());
+            bookReviewEntities.getTotalElements(),
+            bookReviewEntities.getNumber(),
+            bookReviewEntities.getSize());
     }
 
 
+    @Transactional
     public SaveReviewRespDto save(@NonNull SaveReviewReqDto saveReviewReqDto) {
+        List<Long> categoryIds = new ArrayList<>();
+        for (String category : saveReviewReqDto.categories()) {
+            if (categoryRepository.existsByName(category)) {
+                continue;
+            }
+            CategoryEntity saved = categoryRepository.save(new CategoryEntity(category));
+            categoryIds.add(saved.id());
+        }
         BookReviewEntity saved = bookReviewRepository.save(saveReviewReqDto.toEntity());
-        return new SaveReviewRespDto(saved.getId().toString());
+        for (Long categoryId : categoryIds) {
+            bookReviewCategoryRepository.save(new BookReviewCategoryEntity(
+                    saved.id(),
+                    categoryId
+                )
+            );
+        }
+
+        return new SaveReviewRespDto(saved.id());
     }
 
+    @Transactional(readOnly = true)
     public Optional<ReviewDto> getByTitle(@NonNull String title) {
-        return bookReviewRepository.findByTitle(title).map(ReviewDto::of);
+        Optional<BookReviewEntity> bookReviewEntityOptional = bookReviewRepository.findByTitle(
+            title);
+        if (bookReviewEntityOptional.isEmpty()) {
+            return Optional.empty();
+        }
+        BookReviewEntity bookReviewEntity = bookReviewEntityOptional.get();
+        List<BookReviewCategoryEntity> bookReviewCategories = bookReviewCategoryRepository.findAllByBookReviewId(
+            bookReviewEntity.id());
+        List<CategoryEntity> categories = categoryRepository.findAllByIds(
+            bookReviewCategories.stream().map(BookReviewCategoryEntity::categoryId).toList());
+        return Optional.of(ReviewDto.of(bookReviewEntity, categories));
     }
 
-    public Optional<ReviewDto> getById(@NonNull String id) {
-        return bookReviewRepository.findById(new ObjectId(id))
-            .map(ReviewDto::of);
+    @Transactional(readOnly = true)
+    public Optional<ReviewDto> getById(@NonNull Long id) {
+        BookReviewEntity bookReviewEntity = bookReviewRepository.findById(id)
+            .orElseThrow(() -> new ReviewNotFoundException("Review not found with id: " + id));
+        List<BookReviewCategoryEntity> bookReviewCategories = bookReviewCategoryRepository.findAllByBookReviewId(
+            bookReviewEntity.id());
+        List<CategoryEntity> categories = categoryRepository.findAllByIds(
+            bookReviewCategories.stream().map(BookReviewCategoryEntity::bookReviewCategoryId)
+                .toList());
+
+        return Optional.of(ReviewDto.of(bookReviewEntity, categories));
     }
 
+    @Transactional(readOnly = true)
     public List<ReviewDto> getRecentReviews(@NonNull String sort) {
-        List<ReviewDto> recentReviews = bookReviewRepository.findTop6ByOrderByCreatedAtDesc()
-            .stream()
-            .map(it -> ReviewDto.of(it))
-            .toList();
-        return recentReviews;
+        List<BookReviewEntity> recentReviews = bookReviewRepository.findTop6ByOrderByCreatedAtDesc();
+
+        List<ReviewDto> review = new ArrayList<>();
+        for (BookReviewEntity entity : recentReviews) {
+            List<BookReviewCategoryEntity> bookReviewCategory = bookReviewCategoryRepository.findAllByBookReviewId(
+                entity.id());
+            List<CategoryEntity> categories = categoryRepository.findAllById(
+                bookReviewCategory.stream().map(BookReviewCategoryEntity::categoryId).toList());
+            review.add(ReviewDto.of(entity, categories));
+        }
+
+        return review;
     }
 
-    public void deleteReview(String id) {
+    @Transactional
+    public void deleteReview(Long id) {
         if (!bookReviewRepository.existsById(id)) {
             log.info("Review not found with id: {}", id);
             return;
@@ -139,7 +194,7 @@ public class ReviewService {
     }
 
     public UpdateReviewRespDto update(
-        @NonNull String id,
+        @NonNull Long id,
         @Nullable String title,
         @Nullable String author,
         @Nullable Double rating,
@@ -150,7 +205,7 @@ public class ReviewService {
         @Nullable String excerpt,
         @Nullable String imageUrl
     ) {
-        BookReviewEntity update = bookReviewRepositoryCustom.update(
+        BookReviewEntity update = bookReviewRepository.update(
             id,
             title,
             author,

@@ -1,180 +1,76 @@
 package com.luna.warmteaandhonestreviews.domain;
 
-import com.luna.warmteaandhonestreviews.core.WTAHUtility;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import org.bson.types.ObjectId;
+import java.time.LocalDateTime;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Document(collection = "book_reviews")
-public class BookReviewEntity extends BaseEntity {
+@Table(value = "BOOK_REVIEW")
+public record BookReviewEntity(
+    @Id @Column(value = "BOOK_REVIEW_ID") Long id,
+    @Column(value = "USER_ID") Long userId,
+    @Column(value = "TITLE") String title,
+    @Column(value = "SLUG") String slug,
+    @Column(value = "AUTHOR") String author,
+    @Column(value = "RATING") Double rating,
+    @Column(value = "PAGE") Integer page,
+    @Column(value = "LANGUAGE") String language,
+    @Column(value = "PUBLISHED_AT") LocalDateTime publishedAt,
+    @Column(value = "COVER_IMAGE_NAME") String coverImageName,
+    @Column(value = "COVER_IMAGE_URL") String coverImageUrl,
+    @Column(value = "CONTENTS") String contents,
+    @Column(value = "EXCERPT") String excerpt,
+    @CreatedDate @Column(value = "CREATED_AT") LocalDateTime createdAt,
+    @LastModifiedDate @Column(value = "UPDATED_AT") LocalDateTime updatedAt
+) {
 
-    @Id
-    private ObjectId id;
-    private ObjectId adminUserId;
-    private String title;
-    private String slug;
-    private String author;
-    private Double rating;
-    private Integer page;
-    private String language;
-    private List<String> categories = new ArrayList<>();
-    private Instant publishedAt;
-    private String coverImage;
-    private String imageUrl;
-    private String contents;
-    private String excerpt;
-
-
-    public BookReviewEntity() {
-    }
-
-    public BookReviewEntity(ObjectId adminUserId,
+    public BookReviewEntity(
+        Long userId,
         String title,
+        String slug,
         String author,
         Double rating,
         Integer page,
         String language,
-        List<String> categories,
-        Instant publishedAt,
-        String coverImage,
+        LocalDateTime publishedAt,
+        String coverImageName,
+        String coverImageUrl,
         String contents,
-        String excerpt,
-        String imageUrl) {
+        String excerpt
+    ) {
         this(null,
-            adminUserId,
+            userId,
             title,
+            slug,
             author,
             rating,
             page,
             language,
-            categories,
             publishedAt,
-            coverImage,
+            coverImageName,
+            coverImageUrl,
             contents,
             excerpt,
-            imageUrl);
+            null,
+            null);
     }
 
-    public BookReviewEntity(ObjectId id,
-        ObjectId adminUserId,
-        String title,
-        String author,
-        Double rating,
-        Integer page,
-        String language,
-        List<String> categories,
-        Instant publishedAt,
-        String coverImage,
-        String contents,
-        String excerpt,
-        String imageUrl
-    ) {
-        this.id = id;
-        this.adminUserId = adminUserId;
-        this.title = title;
-        this.slug = WTAHUtility.slugify(title);
-        this.author = author;
-        this.rating = rating;
-        this.page = page;
-        this.language = language;
-        this.categories = categories;
-        this.publishedAt = publishedAt;
-        this.coverImage = coverImage;
-        this.contents = contents;
-        this.excerpt = excerpt;
-        this.imageUrl = imageUrl;
-    }
-
-    public ObjectId getId() {
-        return id;
-    }
-
-    public ObjectId getAdminUserId() {
-        return adminUserId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public String getAuthor() {
-        return author;
-    }
-
-    public Double getRating() {
-        return rating;
-    }
-
-    public Integer getPage() {
-        return page;
-    }
-
-    public String getLanguage() {
-        return language;
-    }
-
-    public List<String> getCategories() {
-        return categories;
-    }
-
-    public Instant getPublishedAt() {
-        return publishedAt;
-    }
-
-    public String getCoverImage() {
-        return coverImage;
-    }
-
-    public String getExcerpt() {
-        return excerpt;
-    }
-
-    public String getContents() {
-        return contents;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public String getSlug() {
-        return slug;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
-        BookReviewEntity that = (BookReviewEntity) o;
-        return Objects.equals(id, that.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
-    }
-
-    @Override
-    public String toString() {
-        return "BookReviewEntity{" +
-            "id=" + id +
-            ", adminUserId=" + adminUserId +
-            ", title='" + title + '\'' +
-            ", author='" + author + '\'' +
-            ", rating=" + rating +
-            ", page=" + page +
-            ", language='" + language + '\'' +
-            ", categories=" + categories +
-            ", publishedAt=" + publishedAt +
-            ", coverImage='" + coverImage + '\'' +
-            ", contents='" + contents + '\'' +
-            ", excerpt='" + excerpt + '\'' +
-            "} " + super.toString();
+    public BookReviewEntity withUserId(Long userId) {
+        return new BookReviewEntity(
+            userId,
+            title,
+            slug,
+            author,
+            rating,
+            page,
+            language,
+            publishedAt,
+            coverImageName,
+            coverImageUrl,
+            contents,
+            excerpt
+        );
     }
 }

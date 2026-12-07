@@ -4,9 +4,8 @@ import com.luna.warmteaandhonestreviews.domain.BookReviewEntity;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
-import org.bson.types.ObjectId;
 
-public record SaveReviewReqDto(String adminUserId,
+public record SaveReviewReqDto(Long adminUserId,
                                String title,
                                String author,
                                Double rating,
@@ -20,17 +19,19 @@ public record SaveReviewReqDto(String adminUserId,
                                String imageUrl) {
 
     public BookReviewEntity toEntity() {
-        return new BookReviewEntity(new ObjectId(adminUserId),
+        return new BookReviewEntity(
+            adminUserId,
+            title,
             title,
             author,
             rating,
             page,
             language,
-            categories,
-            publishedAt.atStartOfDay(ZoneOffset.UTC).toInstant(),
+            publishedAt.atStartOfDay(ZoneOffset.UTC).toLocalDateTime(),
             coverImage,
+            imageUrl,
             contents,
-            excerpt,
-            imageUrl);
+            excerpt
+        );
     }
 }

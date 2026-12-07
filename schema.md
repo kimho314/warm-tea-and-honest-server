@@ -77,7 +77,7 @@ Stores administrator authentication data.
 }
 ```
 
-* Unique index on `username` (enforced by `UserRepository`)
+* Unique index on `username` (enforced by `LegacyUserRepository`)
 * Prevents duplicate admin accounts
 
 ---
@@ -200,7 +200,7 @@ Stores a master list of categories used across book reviews.
 }
 ```
 
-* Unique index on `name` (enforced by `CategoryRepository`)
+* Unique index on `name` (enforced by `LegacyCategoryRepository`)
 
 ---
 

@@ -7,7 +7,6 @@ import com.luna.warmteaandhonestreviews.dto.ReviewDto;
 import com.luna.warmteaandhonestreviews.service.ReviewService;
 import java.util.List;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -33,7 +32,7 @@ public class ApiReviewController {
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ReviewDto> getReview(
-        @PathVariable(value = "id") String id,
+        @PathVariable(value = "id") Long id,
         @AuthenticationPrincipal UserDetails userDetails
     ) {
         return ResponseEntity.ok(
@@ -42,7 +41,7 @@ public class ApiReviewController {
     }
 
     @GetMapping(value = "/{id}/image", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<GetReviewImageRespDto> getImage(@PathVariable("id") String id) {
+    public ResponseEntity<GetReviewImageRespDto> getImage(@PathVariable("id") Long id) {
         ReviewDto review = reviewService.getReview(id);
 
         return ResponseEntity.ok()
@@ -62,7 +61,7 @@ public class ApiReviewController {
     public ResponseEntity<GetReviewsRespDto> getReviews(
         @NonNull @RequestParam(defaultValue = "0", value = "page") Integer page,
         @NonNull @RequestParam(defaultValue = "6", value = "offset") Integer offset,
-        @Nullable @RequestParam(required = false, value = "category") String category
+        @RequestParam(required = false, value = "category") String category
     ) {
         return ResponseEntity.ok(
             reviewService.getReviews(
