@@ -2,6 +2,7 @@ package com.luna.warmteaandhonestreviews.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
@@ -33,7 +34,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -88,8 +88,8 @@ public class AdminReviewControllerTest {
     @Test
     void getReviewTest() throws Exception {
         // given
-        String id = UUID.randomUUID().toString();
-        String adminUserID = "162a59e1-571f-42a3-a41a-edc83b03618a";
+        Long id = 1L;
+        Long adminUserId = 1L;
         String title = "test title";
         String slug = "test-title";
         String author = "test author";
@@ -107,7 +107,7 @@ public class AdminReviewControllerTest {
         Mockito.when(reviewService.getReview(id))
             .thenReturn(new ReviewDto(
                 id,
-                adminUserID,
+                adminUserId,
                 title,
                 slug,
                 author,
@@ -158,10 +158,10 @@ public class AdminReviewControllerTest {
         // given
         Integer page = 1;
         Integer offset = 30;
-        String adminUserId = "162a59e1-571f-42a3-a41a-edc83b03618a";
+        Long adminUserId = 1L;
 
         List<ReviewDto> reviewDtos = new ArrayList<>();
-        String id = UUID.randomUUID().toString();
+        Long id = 1L;
         String title = "test title";
         String slug = "test-title";
         String author = "test author";
@@ -249,14 +249,14 @@ public class AdminReviewControllerTest {
             MediaType.IMAGE_JPEG_VALUE,
             imageBytes
         );
-        String adminUserId = "162a59e1-571f-42a3-a41a-edc83b03618a";
+        Long adminUserId = 1L;
 
         Mockito.when(reviewService.getByTitle("test title"))
             .thenReturn(Optional.empty());
         Mockito.when(s3Service.getURL(any())).thenReturn(
             "https://warm-tea-and-honest.s3.eu-west-2.amazonaws.com/dev/wheelie-awkward-romance.jpg");
         Mockito.when(reviewService.save(any()))
-            .thenReturn(new SaveReviewRespDto(UUID.randomUUID().toString()));
+            .thenReturn(new SaveReviewRespDto(1L));
         Mockito.when(userService.getUserIdByUsername(anyString()))
             .thenReturn(adminUserId);
         Mockito.doNothing().when(categoryService).saveNewCategories(anyList());
@@ -298,8 +298,8 @@ public class AdminReviewControllerTest {
     @Test
     void getReviewImageTest() throws Exception {
         //given
-        String id = UUID.randomUUID().toString();
-        String adminUserId = "162a59e1-571f-42a3-a41a-edc83b03618a";
+        Long id = 1L;
+        Long adminUserId = 1L;
         String coverImage = "test cover image";
 
         List<ReviewDto> reviewDtos = new ArrayList<>();
@@ -334,7 +334,7 @@ public class AdminReviewControllerTest {
         );
         reviewDtos.add(review1);
 
-        Mockito.when(reviewService.getReview(anyString()))
+        Mockito.when(reviewService.getReview(anyLong()))
             .thenReturn(review1);
 
         //when
@@ -356,7 +356,7 @@ public class AdminReviewControllerTest {
     @Test
     void deleteReviewTest() throws Exception {
         //given
-        String reviewId = "6a05a6f0cc9b447b75164f77";
+        Long reviewId = 1L;
 
         Mockito.doNothing().when(reviewService).deleteReview(reviewId);
 
@@ -378,8 +378,8 @@ public class AdminReviewControllerTest {
     @Test
     void updateReviewTest() throws Exception {
         // given
-        String adminUserId = "162a59e1-571f-42a3-a41a-edc83b03618a";
-        String id = UUID.randomUUID().toString();
+        Long adminUserId = 1L;
+        Long id = 1L;
 
         List<ReviewDto> reviewDtos = new ArrayList<>();
         String title = "test title";

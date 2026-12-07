@@ -16,6 +16,6 @@ public record CategoryEntity(
 ) {
 
     public CategoryEntity(String name) {
-        this(0L, name, LocalDateTime.now(), LocalDateTime.now());
+        this(null, name, null, null);
     }
 }

@@ -92,9 +92,11 @@ public interface BookReviewRepository extends
         @Param("limit") int limit);
 
     // same signature (ObjectId -> Long) and same "either null means first page" behavior as before
-    default List<BookReviewEntity> findReviews(@Nullable Long id,
+    default List<BookReviewEntity> findReviews(
+        @Nullable Long id,
         @Nullable Instant createdAt,
-        @NonNull Integer limit) {
+        @NonNull Integer limit
+    ) {
         if (id == null || createdAt == null) {
             return findFirstReviews(limit);
         }

@@ -58,7 +58,7 @@ public class BookReviewRepositoryCustomImpl implements BookReviewRepositoryCusto
             params.addValue("category", category);
         }
 
-        Long total = jdbc.queryForObject("SELECT COUNT(*) FROM BOOK_REVIEW br" + where, params,
+        Long total = jdbc.queryForObject("SELECT COUNT(*) FROM BOOK_REVIEW br " + where, params,
             Long.class);
         if (total == null || total == 0) {
             return new PageImpl<>(List.of(), pageable, 0);
@@ -67,7 +67,7 @@ public class BookReviewRepositoryCustomImpl implements BookReviewRepositoryCusto
         params.addValue("offset", pageable.getOffset());
         params.addValue("limit", pageable.getPageSize());
         List<Long> ids = jdbc.queryForList(
-            "SELECT br.BOOK_REVIEW_ID FROM BOOK_REVIEW br" + where + orderBy(pageable.getSort())
+            "SELECT br.BOOK_REVIEW_ID FROM BOOK_REVIEW br " + where + orderBy(pageable.getSort())
                 + " OFFSET :offset ROWS FETCH NEXT :limit ROWS ONLY",
             params, Long.class);
 

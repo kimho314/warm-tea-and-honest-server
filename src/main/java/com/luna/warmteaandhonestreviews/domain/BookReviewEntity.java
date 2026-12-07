@@ -19,7 +19,7 @@ public record BookReviewEntity(
     @Column(value = "LANGUAGE") String language,
     @Column(value = "PUBLISHED_AT") LocalDateTime publishedAt,
     @Column(value = "COVER_IMAGE_NAME") String coverImageName,
-    @Column(value = "COVER_IAMGE_URL") String coverImageUrl,
+    @Column(value = "COVER_IMAGE_URL") String coverImageUrl,
     @Column(value = "CONTENTS") String contents,
     @Column(value = "EXCERPT") String excerpt,
     @CreatedDate @Column(value = "CREATED_AT") LocalDateTime createdAt,
@@ -38,8 +38,9 @@ public record BookReviewEntity(
         String coverImageName,
         String coverImageUrl,
         String contents,
-        String excerpt) {
-        this(0L,
+        String excerpt
+    ) {
+        this(null,
             userId,
             title,
             slug,
@@ -54,5 +55,22 @@ public record BookReviewEntity(
             excerpt,
             null,
             null);
+    }
+
+    public BookReviewEntity withUserId(Long userId) {
+        return new BookReviewEntity(
+            userId,
+            title,
+            slug,
+            author,
+            rating,
+            page,
+            language,
+            publishedAt,
+            coverImageName,
+            coverImageUrl,
+            contents,
+            excerpt
+        );
     }
 }
