@@ -18,13 +18,19 @@ FROM eclipse-temurin:25-jre-jammy
 
 WORKDIR /app
 
+# create non-root user
+RUN useradd -ms /bin/bash springuser
+
 COPY --from=builder /build/build/libs/*.jar app.jar
 
-# create public directory
+# create public directory and set permissions
 RUN mkdir -p /app/public \
+    && chown -R springuser:springuser /app \
     && chmod -R 755 /app/public
 
-USER root
+# security
+RUN chown springuser:springuser app.jar
+USER springuser
 
 EXPOSE 8080
 
