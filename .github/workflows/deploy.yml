@@ -81,7 +81,7 @@ jobs:
               --name warm-tea-and-honest-api \
               --restart unless-stopped \
               -p 8080:8080 \
-              -e SPRING_DATASOURCE_URL=jdbc:oracle:thin:@config-ocivault://ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaadfpcpfiauyq2ankb6jtznfz3zkpznmy7hcjeqyex7yi2plnvdsra \
+              -e SPRING_DATASOURCE_URL=jdbc:oracle:thin:@config-ocivault://ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaadfpcpfiauyq2ankb6jtznfz3zkpznmy7hcjeqyex7yi2plnvdsra?authentication=OCI_INSTANCE_PRINCIPAL \
               -e SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY="${{ secrets.AWS_ACCESS_KEY }}" \
               -e SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY="${{ secrets.AWS_SECRET_KEY }}" \
               "$image"

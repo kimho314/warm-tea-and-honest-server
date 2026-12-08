@@ -42,8 +42,6 @@ dependencies {
     implementation("com.oracle.database.spring:oracle-spring-boot-starter-wallet:26.3.0")
     implementation("com.oracle.database.jdbc:ojdbc-provider-oci:1.1.0")
     implementation("com.oracle.oci.sdk:oci-java-sdk-common-httpclient-jersey3:3.103.0")
-    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
-    testImplementation 'org.testcontainers:testcontainers-oracle-free'
 
     implementation platform("io.awspring.cloud:spring-cloud-aws-dependencies:4.0.0")
 //    implementation 'io.awspring.cloud:spring-cloud-aws-starter'
@@ -56,6 +54,9 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-aspectj-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jdbc-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-oracle-free'
+
     runtimeOnly 'com.oracle.database.jdbc:ojdbc17'
     runtimeOnly 'org.springframework.boot:spring-boot-docker-compose'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
