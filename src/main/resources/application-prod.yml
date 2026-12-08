@@ -4,7 +4,7 @@ spring:
       repositories:
         enabled: true
   datasource:
-    url: jdbc:oracle:thin:@config-ocivault://ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaadfpcpfiauyq2ankb6jtznfz3zkpznmy7hcjeqyex7yi2plnvdsra
+    url: jdbc:oracle:thin:@config-ocivault://ocid1.vaultsecret.oc1.eu-amsterdam-1.amaaaaaadfpcpfiauyq2ankb6jtznfz3zkpznmy7hcjeqyex7yi2plnvdsra?authentication=OCI_INSTANCE_PRINCIPAL
     type: oracle.ucp.jdbc.PoolDataSource
     oracleucp:
       connection-factory-class-name: oracle.jdbc.pool.OracleDataSource
