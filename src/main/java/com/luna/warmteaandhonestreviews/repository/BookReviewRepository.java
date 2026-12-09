@@ -41,11 +41,22 @@ public interface BookReviewRepository extends
              WHERE brc.BOOK_REVIEW_ID = br.BOOK_REVIEW_ID
                AND c.NAME IN (:categories)
          )
-         ORDER BY br.BOOK_REVIEW_ID
+         ORDER BY br.BOOK_REVIEW_ID DESC
          OFFSET :offset ROWS FETCH NEXT :limit ROWS ONLY
         """)
     List<BookReviewEntity> findPageByCategories(
         @Param("categories") List<String> categories,
+        @Param("offset") long offset,
+        @Param("limit") int limit
+    );
+
+    @Query("""
+         SELECT br.* 
+         FROM BOOK_REVIEW br 
+         ORDER BY br.BOOK_REVIEW_ID DESC
+         OFFSET :offset ROWS FETCH NEXT :limit ROWS ONLY
+        """)
+    List<BookReviewEntity> findPage(
         @Param("offset") long offset,
         @Param("limit") int limit
     );
@@ -63,12 +74,20 @@ public interface BookReviewRepository extends
         """)
     long countByCategories(@Param("categories") List<String> categories);
 
+    @Query("""
+        SELECT COUNT(*) 
+        FROM BOOK_REVIEW
+        """)
+    long countAll();
+
     default Page<BookReviewEntity> findAllByCategories(List<String> categories, Pageable pageable) {
+        List<BookReviewEntity> content;
         if (categories == null || categories.isEmpty()) {
-            return Page.empty(pageable);
+            content = findPage(pageable.getOffset(), pageable.getPageSize());
+            return PageableExecutionUtils.getPage(content, pageable, this::countAll);
         }
-        List<BookReviewEntity> content =
-            findPageByCategories(categories, pageable.getOffset(), pageable.getPageSize());
+        content = findPageByCategories(categories, pageable.getOffset(), pageable.getPageSize());
+
         return PageableExecutionUtils.getPage(content, pageable,
             () -> countByCategories(categories));
     }
