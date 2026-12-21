@@ -13,7 +13,11 @@ spring:
       min-pool-size: 10
       max-pool-size: 30
       s-q-l-for-validate-connection: select 1 from dual
-
+      validate-connection-on-borrow: true
+      inactive-connection-timeout: 180
+      max-connection-reuse-time: 1800
+      connection-properties:
+        oracle.net.keepAlive: true
   sql:
     init:
       mode: always

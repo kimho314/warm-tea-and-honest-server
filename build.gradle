@@ -30,6 +30,7 @@ repositories {
 ext['oracle-database.version'] = '23.26.1.0.0'
 
 dependencies {
+    implementation 'net.ttddyy.observation:datasource-micrometer-spring-boot'
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
@@ -68,6 +69,7 @@ dependencies {
 
 ext {
     snippetsDir = file('build/generated-snippets')
+    datasourceMicrometerVersion = "2.3.0"
 }
 
 asciidoctor {
@@ -85,5 +87,10 @@ jar {
     dependsOn asciidoctor
     from("${asciidoctor.outputDir}") {
         into 'static/docs'
+    }
+}
+dependencyManagement {
+    imports {
+        mavenBom "net.ttddyy.observation:datasource-micrometer-bom:$datasourceMicrometerVersion"
     }
 }

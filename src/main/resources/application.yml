@@ -35,8 +35,9 @@ management:
     web:
       exposure:
         include: "health,info,prometheus,metrics"
+      base-path: /actuator
   health:
-    mongodb:
+    db:
       enabled: false
 app:
   upload:
