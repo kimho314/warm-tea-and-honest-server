@@ -3,6 +3,7 @@ package com.luna.warmteaandhonestreviews.service;
 import com.luna.warmteaandhonestreviews.domain.BookReviewCategoryEntity;
 import com.luna.warmteaandhonestreviews.domain.BookReviewEntity;
 import com.luna.warmteaandhonestreviews.domain.CategoryEntity;
+import com.luna.warmteaandhonestreviews.dto.GetCategoriesByIdsDto;
 import com.luna.warmteaandhonestreviews.dto.GetReviewsRespDto;
 import com.luna.warmteaandhonestreviews.dto.ReviewDto;
 import com.luna.warmteaandhonestreviews.dto.SaveReviewReqDto;
@@ -15,7 +16,9 @@ import com.luna.warmteaandhonestreviews.repository.CategoryRepository;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -172,16 +175,15 @@ public class ReviewService {
     public List<ReviewDto> getRecentReviews(@NonNull String sort) {
         List<BookReviewEntity> recentReviews = bookReviewRepository.findTop6ByOrderByCreatedAtDesc();
 
-        List<ReviewDto> review = new ArrayList<>();
-        for (BookReviewEntity entity : recentReviews) {
-            List<BookReviewCategoryEntity> bookReviewCategory = bookReviewCategoryRepository.findAllByBookReviewId(
-                entity.id());
-            List<CategoryEntity> categories = categoryRepository.findAllById(
-                bookReviewCategory.stream().map(BookReviewCategoryEntity::categoryId).toList());
-            review.add(ReviewDto.of(entity, categories));
-        }
+        Map<Long, List<String>> categoriesMap = categoryRepository.findAllCategoriesByIds(
+                recentReviews.stream().map(BookReviewEntity::id).toList())
+            .stream()
+            .collect(Collectors.groupingBy(GetCategoriesByIdsDto::reviewId,
+                Collectors.mapping(GetCategoriesByIdsDto::name, Collectors.toList())));
 
-        return review;
+        return recentReviews.stream()
+            .map(it -> ReviewDto.of2(it, categoriesMap.getOrDefault(it.id(), List.of())))
+            .toList();
     }
 
     @Transactional

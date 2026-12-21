@@ -39,4 +39,21 @@ public record ReviewDto(Long id,
             bookReviewEntity.coverImageUrl());
     }
 
+    public static ReviewDto of2(BookReviewEntity bookReviewEntity, List<String> categories) {
+        return new ReviewDto(bookReviewEntity.id(),
+            bookReviewEntity.userId(),
+            bookReviewEntity.title(),
+            bookReviewEntity.slug(),
+            bookReviewEntity.author(),
+            bookReviewEntity.rating(),
+            bookReviewEntity.page(),
+            bookReviewEntity.language(),
+            categories,
+            bookReviewEntity.publishedAt().toLocalDate(),
+            bookReviewEntity.createdAt().toLocalDate(),
+            bookReviewEntity.coverImageName(),
+            bookReviewEntity.excerpt(),
+            bookReviewEntity.contents(),
+            bookReviewEntity.coverImageUrl());
+    }
 }
