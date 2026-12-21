@@ -39,7 +39,5 @@ ENTRYPOINT ["java", \
 "-XX:MaxRAMPercentage=80", \
 "-XX:+UseG1GC", \
 "-Dspring.profiles.active=prod", \
-"-Xms512m", \
-"-Xmx512m", \
 "-jar", \
 "/app/app.jar"]
