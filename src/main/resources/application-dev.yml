@@ -26,3 +26,8 @@ spring:
 s3:
   bucket: warm-tea-and-honest
   file-path: dev
+
+logging:
+  level:
+    org.springframework.jdbc.core: DEBUG
+    org.springframework.jdbc.core.StatementCreatorUtils: TRACE
