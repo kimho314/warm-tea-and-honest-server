@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
+import com.luna.warmteaandhonestreviews.TestcontainersConfig;
 import com.luna.warmteaandhonestreviews.config.JdbcDBConfig;
 import com.luna.warmteaandhonestreviews.domain.CategoryEntity;
 import com.luna.warmteaandhonestreviews.dto.GetCategoriesByIdsDto;
@@ -20,8 +21,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-//@Import({JdbcDBConfig.class, TestcontainersConfig.class})
-@Import({JdbcDBConfig.class})
+@Import({JdbcDBConfig.class, TestcontainersConfig.class})
+//@Import({JdbcDBConfig.class})
 @DataJdbcTest
 public class CategoryRepositoryTest {
 
