@@ -95,21 +95,13 @@ public class ReviewService {
         @NonNull Integer offset,
         @Nullable String category
     ) {
-        List<String> categorySearch = new ArrayList<>();
-        if (category != null) {
-            String[] split = category.split(",");
-            categorySearch.addAll(Arrays.asList(split));
-        }
+        List<String> categorySearch = createCategorySearch(category);
         Page<BookReviewEntity> bookReviewEntities = bookReviewRepository.findAllByCategories(
             categorySearch,
             PageRequest.of(page, offset, Sort.by("createdAt").descending())
         );
 
-        Map<Long, List<String>> categoriesMap = categoryRepository.findAllCategoriesByIds(
-                bookReviewEntities.getContent().stream().map(BookReviewEntity::id).toList())
-            .stream()
-            .collect(Collectors.groupingBy(GetCategoriesByIdsDto::reviewId,
-                Collectors.mapping(GetCategoriesByIdsDto::name, Collectors.toList())));
+        Map<Long, List<String>> categoriesMap = getCategoriesMap(bookReviewEntities.getContent());
         List<ReviewDto> list = bookReviewEntities.stream()
             .map(it -> ReviewDto.of2(it, categoriesMap.getOrDefault(it.id(), List.of())))
             .toList();
@@ -118,6 +110,25 @@ public class ReviewService {
             bookReviewEntities.getTotalElements(),
             bookReviewEntities.getNumber(),
             bookReviewEntities.getSize());
+    }
+
+    private @NonNull Map<Long, List<String>> getCategoriesMap(
+        List<BookReviewEntity> bookReviewEntities
+    ) {
+        return categoryRepository.findAllCategoriesByIds(
+                bookReviewEntities.stream().map(BookReviewEntity::id).toList())
+            .stream()
+            .collect(Collectors.groupingBy(GetCategoriesByIdsDto::reviewId,
+                Collectors.mapping(GetCategoriesByIdsDto::name, Collectors.toList())));
+    }
+
+    private static @NonNull List<String> createCategorySearch(@Nullable String category) {
+        List<String> categorySearch = new ArrayList<>();
+        if (category != null) {
+            String[] split = category.split(",");
+            categorySearch.addAll(Arrays.asList(split));
+        }
+        return categorySearch;
     }
 
 
@@ -175,11 +186,7 @@ public class ReviewService {
     public List<ReviewDto> getRecentReviews(@NonNull String sort) {
         List<BookReviewEntity> recentReviews = bookReviewRepository.findTop6ByOrderByCreatedAtDesc();
 
-        Map<Long, List<String>> categoriesMap = categoryRepository.findAllCategoriesByIds(
-                recentReviews.stream().map(BookReviewEntity::id).toList())
-            .stream()
-            .collect(Collectors.groupingBy(GetCategoriesByIdsDto::reviewId,
-                Collectors.mapping(GetCategoriesByIdsDto::name, Collectors.toList())));
+        Map<Long, List<String>> categoriesMap = getCategoriesMap(recentReviews);
 
         return recentReviews.stream()
             .map(it -> ReviewDto.of2(it, categoriesMap.getOrDefault(it.id(), List.of())))
