@@ -76,14 +76,13 @@ public class ReviewService {
             PageRequest.of(page, offset)
         );
 
-        List<ReviewDto> reviewDtos = new ArrayList<>();
-        for (BookReviewEntity entity : bookReviewEntities) {
-            List<BookReviewCategoryEntity> bookReviewCategories = bookReviewCategoryRepository.findAllByBookReviewId(
-                entity.id());
-            List<CategoryEntity> categories = categoryRepository.findAllByIds(
-                bookReviewCategories.stream().map(BookReviewCategoryEntity::categoryId).toList());
-            reviewDtos.add(ReviewDto.of(entity, categories));
-        }
+        List<BookReviewEntity> content = bookReviewEntities.getContent();
+        Map<Long, List<String>> categoriesMap = getCategoriesMap(content);
+        List<ReviewDto> reviewDtos = content
+            .stream()
+            .map(
+                entity -> ReviewDto.of2(entity, categoriesMap.getOrDefault(entity.id(), List.of())))
+            .toList();
 
         return new GetReviewsRespDto(
             reviewDtos,
