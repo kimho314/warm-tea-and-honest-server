@@ -36,7 +36,7 @@ EXPOSE 8080
 
 # JVM tuning for container
 ENTRYPOINT ["java", \
-"-XX:MaxRAMPercentage=80", \
+"-XX:MaxRAMPercentage=90", \
 "-Dspring.profiles.active=prod", \
 "-jar", \
 "/app/app.jar"]
