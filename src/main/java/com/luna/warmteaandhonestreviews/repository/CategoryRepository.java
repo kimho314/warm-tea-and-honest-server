@@ -31,4 +31,13 @@ public interface CategoryRepository extends ListPagingAndSortingRepository<Categ
             WHERE brc.BOOK_REVIEW_ID IN (:ids);
         """)
     List<GetCategoriesByIdsDto> findAllCategoriesByIds(@Param("ids") List<Long> ids);
+
+    @Query(value = """
+            SELECT brc.BOOK_REVIEW_ID AS review_id,
+                   c.NAME AS name
+            FROM BOOK_REVIEW_CATEGORY brc
+            INNER JOIN CATEGORIES c ON brc.CATEGORY_ID = c.CATEGORY_ID
+            WHERE brc.BOOK_REVIEW_ID = :id;
+        """)
+    List<GetCategoriesByIdsDto> findCategoriesById(@Param("id") Long id);
 }

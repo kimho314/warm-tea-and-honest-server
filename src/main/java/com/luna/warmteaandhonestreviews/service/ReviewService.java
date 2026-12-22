@@ -53,14 +53,18 @@ public class ReviewService {
         BookReviewEntity bookReview = bookReviewRepository.findById(reviewId)
             .orElseThrow(
                 () -> new ReviewNotFoundException("Review not found with id: " + reviewId));
-        List<BookReviewCategoryEntity> bookReviewCategories = bookReviewCategoryRepository.findAllByBookReviewId(
-            bookReview.id()
-        );
-        List<CategoryEntity> categories = categoryRepository.findAllByIds(
-            bookReviewCategories.stream().map(
-                BookReviewCategoryEntity::bookReviewCategoryId).toList());
 
-        return ReviewDto.of(bookReview, categories);
+        Map<Long, List<String>> categoriesMap = getCategoriesMap(bookReview);
+
+        return ReviewDto.of2(bookReview, categoriesMap.getOrDefault(bookReview.id(), List.of()));
+    }
+
+    private @NonNull Map<Long, List<String>> getCategoriesMap(BookReviewEntity bookReview) {
+        return categoryRepository.findCategoriesById(
+                bookReview.id())
+            .stream()
+            .collect(Collectors.groupingBy(GetCategoriesByIdsDto::reviewId,
+                Collectors.mapping(GetCategoriesByIdsDto::name, Collectors.toList())));
     }
 
     @Transactional(readOnly = true)
