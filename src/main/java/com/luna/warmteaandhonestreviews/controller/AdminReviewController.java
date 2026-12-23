@@ -1,6 +1,6 @@
 package com.luna.warmteaandhonestreviews.controller;
 
-import com.luna.warmteaandhonestreviews.core.WTAHUtility;
+import com.luna.warmteaandhonestreviews.core.JsonUtility;
 import com.luna.warmteaandhonestreviews.dto.GetReviewImageRespDto;
 import com.luna.warmteaandhonestreviews.dto.GetReviewsRespDto;
 import com.luna.warmteaandhonestreviews.dto.ReviewDto;
@@ -104,7 +104,7 @@ public class AdminReviewController {
         }
 
         Long adminUserId = userService.getUserIdByUsername(userDetails.getUsername());
-        List<String> categories = WTAHUtility.convertCategoryJsonToList(categoryJson);
+        List<String> categories = JsonUtility.convertCategoryJsonToList(categoryJson);
         // check if there is new category from MongoDB, if not save it
         categoryService.saveNewCategories(categories);
 
@@ -152,7 +152,7 @@ public class AdminReviewController {
             imageUrl = s3Service.getURL(file);
         }
         if (categoryJson != null) {
-            List<String> categories = WTAHUtility.convertCategoryJsonToList(categoryJson);
+            List<String> categories = JsonUtility.convertCategoryJsonToList(categoryJson);
             categoryService.saveNewCategories(categories);
         }
 
