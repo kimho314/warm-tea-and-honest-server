@@ -40,6 +40,19 @@ CREATE TABLE IF NOT EXISTS BOOK_REVIEW(
     UPDATED_AT       TIMESTAMP(6)
 );
 
+CREATE TABLE IF NOT EXISTS BOOK_REVIEW_LIKE
+(
+    BOOK_REVIEW_LIKE_ID NUMBER generated as identity (cache 10)
+    constraint BOOK_REVIW_LIKE_PK
+    primary key,
+    BOOK_REVIEW_ID      NUMBER
+    constraint BOOK_REVIW_LIKE_REVIEW_ID_FK
+    references BOOK_REVIEW,
+    LIKES               NUMBER default 0,
+    CREATED_AT          TIMESTAMP(6),
+    UPDATED_AT          TIMESTAMP(6)
+);
+
 CREATE TABLE IF NOT EXISTS BOOK_REVIEW_CATEGORY(
     BOOK_REVIEW_CATEGORY_ID NUMBER generated as identity (cache 10)
         constraint BOOK_REVIEW_CATEGORY_PK
@@ -52,17 +65,4 @@ CREATE TABLE IF NOT EXISTS BOOK_REVIEW_CATEGORY(
             references BOOK_REVIEW,
     CREATED_AT              TIMESTAMP(6),
     UPDATED_AT              TIMESTAMP(6)
-);
-
-CREATE TABLE IF NOT EXISTS BOOK_REVIEW_LIKE
-(
-    BOOK_REVIEW_LIKE_ID NUMBER generated as identity (cache 10)
-        constraint BOOK_REVIW_LIKE_PK
-            primary key,
-    BOOK_REVIEW_ID      NUMBER
-        constraint BOOK_REVIW_LIKE_REVIEW_ID_FK
-            references BOOK_REVIEW,
-    LIKES               NUMBER,
-    CREATED_AT          TIMESTAMP(6),
-    UPDATED_AT          TIMESTAMP(6)
 );

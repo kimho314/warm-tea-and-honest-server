@@ -16,4 +16,7 @@ public record BookReviewLikeEntity(
     @LastModifiedDate @Column(value = "UPDATED_AT") LocalDateTime updatedAt
 ) {
 
+    public BookReviewLikeEntity(Long bookReviewId) {
+        this(null, bookReviewId, 0L, null, null);
+    }
 }

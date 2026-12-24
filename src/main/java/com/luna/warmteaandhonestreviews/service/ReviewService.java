@@ -2,6 +2,7 @@ package com.luna.warmteaandhonestreviews.service;
 
 import com.luna.warmteaandhonestreviews.domain.BookReviewCategoryEntity;
 import com.luna.warmteaandhonestreviews.domain.BookReviewEntity;
+import com.luna.warmteaandhonestreviews.domain.BookReviewLikeEntity;
 import com.luna.warmteaandhonestreviews.domain.CategoryEntity;
 import com.luna.warmteaandhonestreviews.dto.GetCategoriesByIdsDto;
 import com.luna.warmteaandhonestreviews.dto.GetReviewsRespDto;
@@ -11,6 +12,7 @@ import com.luna.warmteaandhonestreviews.dto.SaveReviewRespDto;
 import com.luna.warmteaandhonestreviews.dto.UpdateReviewRespDto;
 import com.luna.warmteaandhonestreviews.exception.ReviewNotFoundException;
 import com.luna.warmteaandhonestreviews.repository.BookReviewCategoryRepository;
+import com.luna.warmteaandhonestreviews.repository.BookReviewLikeRepository;
 import com.luna.warmteaandhonestreviews.repository.BookReviewRepository;
 import com.luna.warmteaandhonestreviews.repository.CategoryRepository;
 import java.util.ArrayList;
@@ -37,15 +39,18 @@ public class ReviewService {
     private final BookReviewRepository bookReviewRepository;
     private final BookReviewCategoryRepository bookReviewCategoryRepository;
     private final CategoryRepository categoryRepository;
+    private final BookReviewLikeRepository bookReviewLikeRepository;
 
     public ReviewService(
         BookReviewRepository bookReviewRepository,
         BookReviewCategoryRepository bookReviewCategoryRepository,
-        CategoryRepository categoryRepository
+        CategoryRepository categoryRepository,
+        BookReviewLikeRepository bookReviewLikeRepository
     ) {
         this.bookReviewRepository = bookReviewRepository;
         this.bookReviewCategoryRepository = bookReviewCategoryRepository;
         this.categoryRepository = categoryRepository;
+        this.bookReviewLikeRepository = bookReviewLikeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -137,15 +142,10 @@ public class ReviewService {
 
     @Transactional
     public SaveReviewRespDto save(@NonNull SaveReviewReqDto saveReviewReqDto) {
-        List<Long> categoryIds = new ArrayList<>();
-        for (String category : saveReviewReqDto.categories()) {
-            if (categoryRepository.existsByName(category)) {
-                continue;
-            }
-            CategoryEntity saved = categoryRepository.save(new CategoryEntity(category));
-            categoryIds.add(saved.id());
-        }
+        List<Long> categoryIds = checkCategoriesExist(saveReviewReqDto);
+
         BookReviewEntity saved = bookReviewRepository.save(saveReviewReqDto.toEntity());
+        bookReviewLikeRepository.save(new BookReviewLikeEntity(saved.id()));
         for (Long categoryId : categoryIds) {
             bookReviewCategoryRepository.save(new BookReviewCategoryEntity(
                     saved.id(),
@@ -155,6 +155,18 @@ public class ReviewService {
         }
 
         return new SaveReviewRespDto(saved.id());
+    }
+
+    private @NonNull List<Long> checkCategoriesExist(@NonNull SaveReviewReqDto saveReviewReqDto) {
+        List<Long> categoryIds = new ArrayList<>();
+        for (String category : saveReviewReqDto.categories()) {
+            if (categoryRepository.existsByName(category)) {
+                continue;
+            }
+            CategoryEntity saved = categoryRepository.save(new CategoryEntity(category));
+            categoryIds.add(saved.id());
+        }
+        return categoryIds;
     }
 
     @Transactional(readOnly = true)
@@ -231,5 +243,11 @@ public class ReviewService {
         );
 
         return UpdateReviewRespDto.of(update);
+    }
+
+    @Transactional
+    public void likeReview(Long reviewId) {
+        bookReviewLikeRepository.findByBookReviewId(reviewId)
+            .ifPresent(it -> bookReviewLikeRepository.incrementLikes(it.bookReviewId()));
     }
 }

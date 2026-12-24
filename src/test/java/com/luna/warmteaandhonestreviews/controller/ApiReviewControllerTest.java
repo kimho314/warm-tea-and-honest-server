@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.documentationConfiguration;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.get;
+import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.post;
 import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessRequest;
 import static org.springframework.restdocs.operation.preprocess.Preprocessors.preprocessResponse;
 import static org.springframework.restdocs.operation.preprocess.Preprocessors.prettyPrint;
@@ -359,6 +360,29 @@ public class ApiReviewControllerTest {
                     fieldWithPath("total").description("total number of reviews"),
                     fieldWithPath("page").description("page number"),
                     fieldWithPath("offset").description("offset number")
+                )));
+    }
+
+    @Test
+    void incrementLikesTest() throws Exception {
+        //given
+        Long reviewId = 1L;
+
+        Mockito.doNothing().when(reviewService).likeReview(reviewId);
+
+        //when
+        ResultActions perform = mockMvc.perform(
+            post("/api/reviews/{review-id}/likes", reviewId)
+                .contentType(MediaType.APPLICATION_JSON));
+
+        //then
+        perform
+            .andExpect(status().isOk())
+            .andDo(document("{method-name}",
+                preprocessRequest(prettyPrint()),
+                preprocessResponse(prettyPrint()),
+                pathParameters(
+                    parameterWithName("review-id").description("review id")
                 )));
     }
 }
