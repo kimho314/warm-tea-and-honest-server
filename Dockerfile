@@ -6,11 +6,19 @@ WORKDIR /build
 COPY build.gradle settings.gradle ./
 COPY gradle ./gradle
 
-RUN gradle dependencies --no-daemon
+RUN for attempt in 1 2 3; do \
+      gradle dependencies --no-daemon && break; \
+      if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+      sleep $((attempt * 30)); \
+    done
 
 COPY . .
 
-RUN gradle bootJar --no-daemon
+RUN for attempt in 1 2 3; do \
+      gradle bootJar --no-daemon && break; \
+      if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+      sleep $((attempt * 30)); \
+    done
 
 
 # ---------- Runtime Stage ----------

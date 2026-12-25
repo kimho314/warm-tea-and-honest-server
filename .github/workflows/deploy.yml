@@ -51,11 +51,16 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build & Push Docker image
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: |
             ${{ secrets.DOCKER_USERNAME }}/warm-tea-and-honest-api
             ${{ secrets.DOCKER_USERNAME }}/warm-tea-and-honest-api:${{ github.sha }}

@@ -103,6 +103,10 @@ docker run -p 8080:8080 \
 The image activates the `prod` profile and listens on port `8080`. Supply any additional Oracle
 credentials, wallet, and OCI configuration required by your datasource.
 
+If Maven Central returns HTTP 429 during an image build, the Docker build retries Gradle twice
+after short delays. CI also caches Docker build layers to reduce repeated downloads. If rate limits
+persist, wait and retry; networks with shared outbound IPs may need an approved Maven proxy.
+
 ### CI/CD
 
 A GitHub Actions pipeline (`.github/workflows/deploy.yml`) is set up to:
